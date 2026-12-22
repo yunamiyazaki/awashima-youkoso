@@ -1,7 +1,6 @@
-/* test2.css */
-
 /* Google Fonts*/
 @import url('https://fonts.googleapis.com/css2?family=Yomogi&display=swap');
+
 
 /* =========================
    サイト全体
@@ -571,3 +570,19 @@ footer p {
     }
 }
 
+
+#kamishibai-description {
+    margin: 18px 0 5px;
+    font-size: 16px;
+    line-height: 1.8;
+    text-align: center;
+    color: #65452f;
+}
+
+#kamishibai-number {
+    margin: 5px 0 15px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #96704d;
+    text-align: center;
+}
