@@ -263,36 +263,170 @@ footer p {
     margin: 0;
 }
 
-/* マップ画像を画面幅に合わせる */
-.island-map {
-    width: 100%;
-    max-width: 100%;
-    overflow: hidden;
+
+/* Googleマップボタン */
+.map-link {
+    display: inline-block;
+    margin: 8px 5px;
+    padding: 10px 16px;
+    background-color: #a9d8f5;
+    color: #333;
+    text-decoration: none;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: 'Yomogi', sans-serif;
+    transition: 0.2s;
+}
+    
+ /* 公式サイトボタン */
+.official-link {
+    display: inline-block;
+    margin: 8px 5px;
+    padding: 10px 16px;
+    background-color: #ffbd73;
+    color: #333;
+    text-decoration: none;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    font-family: 'Yomogi', sans-serif;
+    transition: 0.2s;
+}
+
+/*紙芝居*/
+
+.kamishibai-section {
+    text-align: center;
+    padding: 30px 15px;
+}
+
+.kamishibai-section h2 {
+    margin-bottom: 10px;
+}
+
+.kamishibai-viewer {
+    max-width: 750px;
+    margin: 25px auto;
+    padding: 15px;
+    background-color: #fffaf0;
+    border: 3px solid #e8cfa5;
+    border-radius: 15px;
     box-sizing: border-box;
 }
 
-.island-drawing {
+#kamishibai-image {
     display: block;
     width: 100%;
-    max-width: 100%;
     height: auto;
+    max-height: 70vh;
     object-fit: contain;
+    margin: 0 auto;
+    border-radius: 8px;
 }
 
-/* ヘッダーのメニューを横並びにする */
-header nav ul {
+#kamishibai-number {
+    margin: 15px 0;
+    font-weight: bold;
+}
+
+.kamishibai-buttons {
     display: flex;
-    flex-wrap: nowrap;
     justify-content: center;
-    align-items: center;
-    gap: 8px;
-    padding: 0 5px;
-    margin: 0;
-    list-style: none;
+    gap: 15px;
 }
 
-/* メニュー名が途中で改行されるのを防ぐ */
-header nav a {
-    white-space: nowrap;
-    font-size: 10px;
+.kamishibai-buttons button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    background-color: #ffbd73;
+    font-family: 'Yomogi', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.kamishibai-buttons button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/*診断*/
+
+/* おすすめコース診断 */
+#shindan select {
+    width: 100%;
+    max-width: 450px;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-family: 'Yomogi', sans-serif;
+}
+
+#shindan input[type="checkbox"] {
+    margin-right: 8px;
+    accent-color: #e88caf;
+}
+
+#shindan .recommended-course {
+    margin-top: 25px;
+    padding: 20px;
+    background-color: #fff0f5;
+    border: 2px solid #e8a1bd;
+    border-radius: 15px;
+}
+
+#shindan .result-label {
+    color: #d46d98;
+    font-weight: bold;
+}
+
+#shindan .recommended-course h3 {
+    font-size: 1.4em;
+    color: #c75d88;
+}
+
+#shindan .course-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 15px 0;
+}
+
+#shindan .course-card {
+    padding: 12px;
+    background-color: #fff;
+    border: 1px solid #e8b5c9;
+    border-radius: 12px;
+    min-width: 0;
+}
+
+#shindan .course-card h4 {
+    color: #bd668a;
+    margin-top: 0;
+}
+
+#shindan button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 20px;
+    background-color: #e9a2bd;
+    color: #fff;
+    font-family: 'Yomogi', sans-serif;
+    cursor: pointer;
+}
+
+#shindan .course-detail {
+    margin-top: 20px;
+    padding: 18px;
+    background-color: #fffafc;
+    border: 1px solid #e8b5c9;
+    border-radius: 12px;
+}
+
+@media screen and (max-width: 480px) {
+    #shindan .course-list {
+        grid-template-columns: 1fr;
+    }
 }
