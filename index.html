@@ -507,24 +507,54 @@ function showCourseDetail(id) {
     }
 
 
-const kamishibaiPages = [
-    "kamishibai1.jpg",
-    "kamishibai2.jpg",
-    "kamishibai3.jpg",
-    "kamishibai4.jpg",
-    "kamishibai5.jpg"
+
+
+    const kamishibaiPages = [
+    "kamishibai1.png",
+    "kamishibai2.png",
+    "kamishibai3.png",
+    "kamishibai4.png",
+    "kamishibai5.png",
+    "kamishibai6.png",
+    "kamishibai7.png",
+    "kamishibai8.png",
+    "kamishibai9.png",
+    "kamishibai10.png"
+];
+
+// 各ページの説明文
+const kamishibaiDescriptions = [
+    "竜眼の木とお太子さん",
+    "むかしむかし、粟島のおばあさんがもばをとりに浜辺へでかけました。もばと一緒にあるものをひろいました。",
+    "近くの池(今では「太子の池」とよばれています)でひろったものをあらいました。",
+    "すると、どろの中から美しい像がでてきたではありませんか。おばあさんはびっくり！！",
+    "木像を持って、おばあさんは住職さんのもとへ行きました。その木像はなんと、聖徳太子の木像だったのです！さっそく、太子の木像をまつり、大切にしました。",
+    "太子の木像についていた種を住職さんは植えてみました。やがてどんどんと成長し、大きな木になりました。",
+    "その夜おばあさんの夢のなかに木像の太子があらわれました。「私を助けてくださって、ありがとうございます。」",
+    "「一つ、あなたのねがいをかなえてあげます。そうでないと、私の気がすまないのです。」「それじゃあ・・・農作物がたくさんとれる島にしてほしいなぁ！」",
+    "それからいろいろな農作物がとれ、とても豊かな島になりました。",
+    "島の人々から、竜に見えるため、竜眼の木といわれていたこの木は、「タブの木」ということが分かりました。平成三年には県の保存木になりました。"
 ];
 
 let currentPage = 0;
 
 function showKamishibaiPage() {
     const image = document.getElementById("kamishibai-image");
+    const number = document.getElementById("kamishibai-number");
+    const description = document.getElementById("kamishibai-description");
 
     image.src = kamishibaiPages[currentPage];
-    image.alt = `粟島の紙芝居 ${currentPage + 1}ページ目`;
 
-    document.getElementById("kamishibai-number").textContent =
-        `${currentPage + 1} / ${kamishibaiPages.length}`;
+    image.alt = `竜眼の木とお太子さんの紙芝居 ${currentPage + 1}枚目`;
+
+    description.textContent = kamishibaiDescriptions[currentPage];
+
+    // 1枚目は表紙、2枚目以降は1/9〜9/9
+    if (currentPage === 0) {
+        number.textContent = "表紙";
+    } else {
+        number.textContent = `${currentPage} / 9`;
+    }
 
     document.getElementById("prev-button").disabled =
         currentPage === 0;
@@ -536,6 +566,7 @@ function showKamishibaiPage() {
 function nextPage() {
     if (currentPage < kamishibaiPages.length - 1) {
         currentPage++;
+        showKamishibaiPage();
     }
 }
 
@@ -545,6 +576,9 @@ function prevPage() {
         showKamishibaiPage();
     }
 }
+
+showKamishibaiPage();
+
 
 
     </script>
@@ -640,25 +674,51 @@ function prevPage() {
 </section>
 
 
+
 <section id="kamishibai" class="kamishibai-section">
     <h2>竜眼の木とお太子さん</h2>
-    <p>粟島のおばあちゃんから聞いた、梵音寺・タブの木にまつわる伝説を、こどもガイドの活動で、紙芝居にしました！</p>
 
-    <div class="kamishibai-viewer">
-        <img
-            id="kamishibai-image"
-            src="kamishibai1.jpg"
-            alt="粟島の紙芝居 1ページ目"
+    <p>
+        粟島のおばあちゃんから聞いた、
+        梵音寺・タブの木にまつわる伝説を、
+        こどもガイドの活動で紙芝居にしました！
+    </p>
+
+    
+<div class="kamishibai-viewer">
+
+    <img
+        id="kamishibai-image"
+        src="kamishibai1.png"
+        alt="竜眼の木とお太子さんの紙芝居"
+    >
+
+    <!-- ページの説明文 -->
+    <p id="kamishibai-description"></p>
+
+    <!-- ページ番号 -->
+    <p id="kamishibai-number">表紙</p>
+
+    <div class="kamishibai-buttons">
+        <button
+            id="prev-button"
+            onclick="prevPage()"
         >
+            ← 前へ
+        </button>
 
-        <p id="kamishibai-number">1 / 5</p>
-
-        <div class="kamishibai-buttons">
-            <button id="prev-button" onclick="prevPage()">← 前へ</button>
-            <button id="next-button" onclick="nextPage()">次へ →</button>
-        </div>
+        <button
+            id="next-button"
+            onclick="nextPage()"
+        >
+            次へ →
+        </button>
     </div>
+
+</div>
+
 </section>
+
 <script>
     updateBackOptions();
     showKamishibaiPage();
