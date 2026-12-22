@@ -7,63 +7,281 @@
     <link rel="stylesheet" href="index.css">
 
     <script>
-        function calcTime() {
         
-            const go = document.getElementById("go").value;
-            const back = document.getElementById("back").value;
-        
-            if (!go || !back) {
-                document.getElementById("result").innerHTML =
-                    "行きと帰りの便を選択してください";
-                return;
-            }
-        
-            const goTime = new Date(`2025-01-01 ${go}`);
-            const backTime = new Date(`2025-01-01 ${back}`);
-        
-            const diff = backTime - goTime;
-        
-            const minutes = diff / 1000 / 60;
-            const hours = Math.floor(minutes / 60);
-            const mins = minutes % 60;
+            
+  const courses = [
+    {
+        id: 1,
+        name: "島さんぽコース",
+        time: "3時間未満",
+        theme: "島の中心部を気軽に散策",
+        spots: ["漂流郵便局", "フミヤベンチ", "粟島海洋記念館"],
+        description: "島の中心部をゆっくり歩き、粟島の雰囲気を楽しむコースです。"
+    },
+    {
+        id: 2,
+        name: "海辺満喫コース",
+        time: "3時間未満",
+        theme: "海と写真を楽しむ",
+        spots: ["西浜・だるま窯", "馬城八幡宮・馬城海岸"],
+        description: "美しい海辺の景色や写真スポットを楽しむコースです。"
+    },
+    {
+        id: 3,
+        name: "アート・歴史コース",
+        time: "3〜6時間未満",
+        theme: "アートと島の歴史を巡る",
+        spots: ["芸術家村", "漂流郵便局", "粟島海洋記念館", "粟島伊勢神宮"],
+        description: "粟島の芸術・歴史・文化にじっくりふれるコースです。"
+    },
+    {
+        id: 4,
+        name: "自然・絶景コース",
+        time: "3〜6時間未満",
+        theme: "海や島の自然を楽しむ",
+        spots: ["西浜・だるま窯", "馬城八幡宮・馬城海岸", "ぶいぶいがーでん"],
+        description: "海岸や島の自然を巡り、粟島らしい景色を楽しむコースです。"
+    },
+    {
+        id: 5,
+        name: "島まるごと満喫コース",
+        time: "6時間以上",
+        theme: "粟島の見どころを幅広く巡る",
+        spots: ["芸術家村", "漂流郵便局", "粟島海洋記念館", "あわろは食堂", "馬城八幡宮・馬城海岸"],
+        description: "アート・歴史・自然・グルメなど、島の魅力を幅広く楽しむコースです。"
+    },
+    {
+        id: 6,
+        name: "ゆったり島時間コース",
+        time: "6時間以上",
+        theme: "食事や休憩も楽しむ",
+        spots: ["あわろは食堂", "ル・ポール粟島", "フミヤベンチ", "西浜・だるま窯"],
+        description: "観光を詰め込みすぎず、食事や休憩をしながら島時間を楽しむコースです。"
+    }
+];
 
-            let course = "";
+// 時刻を分に変換
+function toMinutes(time) {
+    const [hour, minute] = time.split(":").map(Number);
+    return hour * 60 + minute;
+}
 
-            if (minutes <= 10) {
-                course = "滞在時間が短すぎます。次の便をご検討ください。";
-            }
-            else if (minutes < 180) {
-                course = "お手軽コース";
-            }
-            else if (minutes < 360) {
-                course = "定番コース";
-            }
-            else {
-                course = "満喫コース";
-            }
+// 帰りの便を行きより後の時刻だけにする
 
-            document.getElementById("result").innerHTML =
-                `滞在時間：${hours}時間${mins}分<br><br>${course}`;
 
+
+function updateBackOptions() {
+    const goTime = document.getElementById("go").value;
+    const backSelect = document.getElementById("back");
+
+    backSelect.value = "";
+
+    Array.from(backSelect.options).forEach(option => {
+        if (option.value === "") return;
+
+        const disabled = !goTime ||
+            toMinutes(option.value) <= toMinutes(goTime);
+
+        option.disabled = disabled;
+    });
+
+    document.getElementById("result").innerHTML = "";
+}
+
+
+
+
+
+// 診断結果を作成
+function calcTime() {
+    const go = document.getElementById("go").value;
+    const back = document.getElementById("back").value;
+
+    if (!go || !back) {
+        alert("行きと帰りのフェリーを選択してください。");
+        return;
+    }
+
+    const stayMinutes = toMinutes(back) - toMinutes(go);
+
+    if (stayMinutes <= 10) {
+        alert("滞在時間が短すぎます。帰りの便を選び直してください。");
+        return;
+    }
+
+    const hours = Math.floor(stayMinutes / 60);
+    const minutes = stayMinutes % 60;
+
+    // 滞在時間でコースの候補を決める
+    let recommendedId;
+
+    if (stayMinutes < 180) {
+        recommendedId = 1;
+    } else if (stayMinutes < 360) {
+        recommendedId = 3;
+    } else {
+        recommendedId = 5;
+    }
+
+    // 観光の好みによっておすすめコースを調整
+    const sea = document.getElementById("wantSea").checked;
+    const photo = document.getElementById("wantPhoto").checked;
+    const history = document.getElementById("wantHistory").checked;
+    const nature = document.getElementById("wantNature").checked;
+    const lunch = document.getElementById("wantLunch").checked;
+
+    if (stayMinutes < 180) {
+        if (sea || photo) recommendedId = 2;
+    } else if (stayMinutes < 360) {
+        if (history) {
+            recommendedId = 3;
+        } else if (nature || sea || photo) {
+            recommendedId = 4;
         }
-        
-        function updateBackOptions() {
-        
-            const goTime = document.getElementById("go").value;
-            const options = document.getElementById("back").options;
-        
-            for(let i = 0; i < options.length; i++) {
-        
-                if(options[i].value === "") {
-                    continue;
-                }
-        
-                options[i].disabled =
-                    options[i].value <= goTime;
-            }
-        
-            document.getElementById("back").value = "";
+    } else {
+        if (lunch && !history && !nature && !sea && !photo) {
+            recommendedId = 6;
+        } else {
+            recommendedId = 5;
         }
+    }
+
+    // 季節と夕日の希望
+    const season = document.getElementById("season").value;
+    const wantSunset = document.getElementById("wantSunset").checked;
+
+    // 季節ごとの日没時刻の仮目安
+    // 正確な日没時刻ではないため、後で調整する
+    const sunsetTimes = {
+        spring: "18:20",
+        summer: "19:00",
+        autumn: "17:30",
+        winter: "17:00"
+    };
+
+    const sunsetTime = sunsetTimes[season];
+    const sunsetPossible =
+        toMinutes(back) >= toMinutes(sunsetTime) + 30;
+
+    // 行きたいスポット
+    const mustVisit = [];
+
+    if (document.getElementById("wantPost").checked) {
+        mustVisit.push("漂流郵便局（開局日をご確認ください）");
+    }
+
+    if (document.getElementById("wantArtVillage").checked) {
+        mustVisit.push("芸術家村（開いている日をご確認ください）");
+    }
+
+    const selectedCourse = courses.find(
+        course => course.id === recommendedId
+    );
+
+    // 診断結果を表示
+    let html = `
+        <div class="recommended-course">
+            <p class="result-label">あなたにおすすめのコース</p>
+            <h3>${selectedCourse.name}</h3>
+            <p>滞在時間：${hours}時間${minutes}分</p>
+            <p>${selectedCourse.description}</p>
+            <button onclick="showCourseDetail(${recommendedId})">
+                このコースの詳細を見る
+            </button>
+        </div>
+
+        <h3>ほかのコースも見てみよう！</h3>
+        <div class="course-list">
+    `;
+
+    courses.forEach(course => {
+        html += `
+            <div class="course-card">
+                <h4>${course.name}</h4>
+                <p>${course.time}</p>
+                <p>${course.theme}</p>
+                <button onclick="showCourseDetail(${course.id})">
+                    詳細を見る
+                </button>
+            </div>
+        `;
+    });
+
+    html += `</div>`;
+
+    html += `
+        <div id="course-detail" class="course-detail">
+            <p>気になるコースの「詳細を見る」を押してね！</p>
+        </div>
+    `;
+
+    document.getElementById("result").innerHTML = html;
+
+    // 診断条件を保存して詳細表示でも利用する
+    window.diagnosisData = {
+        transport: document.getElementById("transport").value,
+        mustVisit: mustVisit,
+        wantSunset: wantSunset,
+        sunsetPossible: sunsetPossible,
+        sunsetTime: sunsetTime
+    };
+
+    showCourseDetail(recommendedId);
+}
+
+// コースの詳細を表示
+function showCourseDetail(id) {
+    const course = courses.find(item => item.id === id);
+    const detail = document.getElementById("course-detail");
+
+    if (!course || !detail) return;
+
+    let html = `
+        <h3>${course.name}</h3>
+        <p>${course.description}</p>
+        <h4>おすすめスポット</h4>
+        <ul>
+    `;
+
+    course.spots.forEach(spot => {
+        html += `<li>${spot}</li>`;
+    });
+
+    html += `</ul>`;
+
+    if (window.diagnosisData) {
+        html += `
+            <p>移動手段：
+            ${window.diagnosisData.transport === "cycle"
+                ? "サイクリング"
+                : "徒歩"}
+            </p>
+        `;
+
+        if (window.diagnosisData.mustVisit.length > 0) {
+            html += `<h4>希望したスポット</h4><ul>`;
+
+            window.diagnosisData.mustVisit.forEach(spot => {
+                html += `<li>${spot}</li>`;
+            });
+
+            html += `</ul>`;
+        }
+
+        if (window.diagnosisData.wantSunset) {
+            html += `<h4>夕日鑑賞</h4>`;
+
+            if (window.diagnosisData.sunsetPossible) {
+                html += `<p>季節の日没目安（${window.diagnosisData.sunsetTime}）から見て、帰りの便まで時間がありそうです。</p>`;
+            } else {
+                html += `<p>夕日を見てから港に戻る時間が足りない可能性があります。</p>`;
+            }
+        }
+    }
+
+    detail.innerHTML = html;
+}
+
         </script>
 
 </head>
@@ -79,7 +297,8 @@
             <li><a href="#about-awashima">粟島について</a></li>
             <li><a href="#midokoro">見どころスポット</a></li>
             <li><a href="#shindan">おすすめコース診断</a></li>
-            <li><a href="#kamisibai">紙芝居</a></li>                 
+            <li><a href="#kamisibai">紙芝居</a></li>  
+            <li><a href="#questionnaire">ご意見・ご感想</a></li>               
         </ul>
     </nav>
 </header>
@@ -88,9 +307,11 @@
 
 <section id="about-awashima">
     <h2>粟島について</h2>
-    <p>粟島は、人口約150人の三豊市詫間町にある小さな島です。<br>
+    <p>粟島は、三豊市詫間町にある小さな島です。<br>
+        須田港から約15分で、気軽に日常を離れた特別な時間を楽しむことができます。<br>
        三つの島が陸続きになったので、スクリューのような形が特徴的。<br>
-       歴史・自然・アートがつまった魅力いっぱいの粟島をお楽しみください<br>
+       歴史・自然・アートなど、たくさんの魅力が詰まった粟島。<br>
+       島ならではのゆったりとした時間をお楽しみください。<br>
     </p>
 </section>
 
@@ -109,17 +330,15 @@
         <button onclick="showSpot('z1')">① 西浜・だるま窯</button>
         <button onclick="showSpot('z2')">② 城山</button>
         <button onclick="showSpot('z3')">③ タブの木・梵音寺</button>
-        <button onclick="showSpot('z4')">④ galleryあまた</button>
-        <button onclick="showSpot('z5')">⑤ あわろは食堂</button>
-        <button onclick="showSpot('z6')">⑥ 粟島神社</button>
-        <button onclick="showSpot('z7')">⑦ 天空のブランコ・巨大迷路</button>
-        <button onclick="showSpot('z8')">⑧ 馬城八幡宮</button>
-        <button onclick="showSpot('z9')">⑨ ブラジャー観音</button>
-        <button onclick="showSpot('z10')">⑩ ぶいぶいがーでん</button>
+        <button onclick="showSpot('z5')">④ あわろは食堂</button>
+        <button onclick="showSpot('z6')">⑤ 粟島神社</button>
+        <button onclick="showSpot('z7')">⑥ 天空のブランコ・巨大迷路</button>
+        <button onclick="showSpot('z8')">⑦ 馬城八幡宮・馬城海岸</button>
+        <button onclick="showSpot('z10')">⑧ ぶいぶいがーでん</button>
     </div>
 
     <div id="zentaizu-detail" class="spot-detail">
-        <p>📍 全体マップの番号を選んでね！</p>
+        <p>全体マップの番号を選んでね！</p>
     </div>
 
     <!-- 中心図 -->
@@ -134,13 +353,12 @@
         <button onclick="showSpot('c3')">③ フミヤベンチ</button>
         <button onclick="showSpot('c4')">④ 粟島伊勢神宮</button>
         <button onclick="showSpot('c5')">⑤ 粟島海洋記念館</button>
-        <button onclick="showSpot('c6')">⑥ ルポール粟島</button>
+        <button onclick="showSpot('c6')">⑥ ル・ポール粟島</button>
         <button onclick="showSpot('c7')">⑦ 大口しま子のレンタサイクル</button>
-        <button onclick="showSpot('c8')">⑧ 島コン武内商店</button>
     </div>
 
     <div id="chushin-detail" class="spot-detail">
-        <p>📍 中心マップの番号を選んでね！</p>
+        <p>中心マップの番号を選んでね！</p>
     </div>
 </section>
 
@@ -153,111 +371,98 @@
         z1: {
             group: "zentaizu",
             name: "西浜・だるま窯",
-            icon: "🏖️",
-            description: "海辺の景色や、だるま窯にまつわる粟島の魅力を楽しもう！"
+            description: "海辺の景色にうっとり！歴史・文化を感じることができるだるま窯もあります。",
+            map: "https://maps.app.goo.gl/DBg3af6rZRGenugHA"
         },
         z2: {
             group: "zentaizu",
             name: "城山",
-            icon: "⛰️",
-            description: "自然を感じながら、島の景色を楽しめるスポット。"
+            description: "頂上からは360°美しい景色が楽しめます！",
+            map: "https://maps.app.goo.gl/HpKmpXRrYHQWskMb6"
         },
         z3: {
             group: "zentaizu",
             name: "タブの木・梵音寺",
-            icon: "🌳",
-            description: "島の自然や歴史にふれてみよう。"
-        },
-        z4: {
-            group: "zentaizu",
-            name: "galleryあまた",
-            icon: "🎨",
-            description: "粟島でアートにふれてみよう。"
+            description: "島の自然や歴史にふれてみよう！",
+            map: "https://maps.app.goo.gl/QhRrfEvWqcpoDo2o9"
         },
         z5: {
             group: "zentaizu",
             name: "あわろは食堂",
-            icon: "🍚",
-            description: "島でのお食事や休憩にチェックしたいスポット。"
+            description: "おいしい食事＆スイーツを楽しめます！",
+            map: "https://maps.app.goo.gl/ZopoYwP3Q3W9kGQr8",
+            officialUrl: "https://www.instagram.com/awaloha_shokudou?utm_source=ig_web_button_share_sheet&knvt=ZDNlZDc0MzIxNw=="
         },
         z6: {
             group: "zentaizu",
             name: "粟島神社",
-            icon: "⛩️",
-            description: "島の神社を訪れてみよう。"
+            description: "島の神社を訪れてみよう！",
+            map: "https://maps.app.goo.gl/GjE6qfsrgjFdGAQV7"
         },
         z7: {
             group: "zentaizu",
             name: "天空のブランコ・巨大迷路",
-            icon: "🎠",
-            description: "ブランコや迷路など、遊びを楽しめるスポット。"
+            description: "手づくりの絶景ブランコや巨大迷路を楽しもう！",
+            map: "https://maps.app.goo.gl/P4SBsj5BWuUUrVkNA"
         },
         z8: {
             group: "zentaizu",
-            name: "馬城八幡宮",
-            icon: "⛩️",
-            description: "島の歴史を感じられる神社。"
-        },
-        z9: {
-            group: "zentaizu",
-            name: "ブラジャー観音",
-            icon: "🪷",
-            description: "粟島ならではのユニークなスポット。"
+            name: "馬城八幡宮・馬城海岸",
+            description: "浜辺の鳥居が絶景！",
+            map: "https://maps.app.goo.gl/bYr3QNYxpuA7EJWg6"
         },
         z10: {
             group: "zentaizu",
             name: "ぶいぶいがーでん",
-            icon: "🌱",
-            description: "島の風景や取り組みにふれてみよう。"
+            description: "島の風景や取り組みにふれてみよう。",
+            map: "https://maps.app.goo.gl/eKaFYvmKqtyju8A56"
         },
         c1: {
             group: "chushin",
             name: "芸術家村",
-            icon: "🎨",
-            description: "アートと島の暮らしにふれられるスポット。"
+            description: "旧中学校を活用した、アートと島の暮らしにふれられるスポット。",
+            map: "https://maps.app.goo.gl/CrA6ppoU3eL3Ptn6A",
+            officialUrl: "https://www.mitoyo-kanko.com/facility/artists-village/"
         },
         c2: {
             group: "chushin",
             name: "漂流郵便局",
-            icon: "💌",
-            description: "届け先のわからない手紙を預かるアートプロジェクト。開局日を確認して訪れよう。"
+            description: "届け先のわからない手紙を預かる郵便局",
+            map: "https://maps.app.goo.gl/5x6XuDYrCwuBd9c5A",
+            officialUrl: "https://missing-post-office.net/?utm_source=chatgpt.com"
         },
         c3: {
             group: "chushin",
             name: "フミヤベンチ",
-            icon: "🪑",
-            description: "島のおさんぽ途中に立ち寄りたいスポット。"
+            description: "藤井フミヤさんが訪れた時に休憩したベンチ",
+            map: "https://maps.app.goo.gl/MKPRtxzw3yjbkoKEA"
         },
         c4: {
             group: "chushin",
             name: "粟島伊勢神宮",
-            icon: "⛩️",
-            description: "島の歴史や文化にふれてみよう。"
+            description: "舟絵馬を見学しながら歴史や文化にふれてみよう！",
+            map: "https://maps.app.goo.gl/H8rSXa5z8dXQsmWR9"
         },
         c5: {
             group: "chushin",
             name: "粟島海洋記念館",
-            icon: "🏛️",
-            description: "粟島の海事教育の歴史に関わる建物。訪問前に公開状況を確認しよう。"
+            description: "粟島のシンボル！日本で最初の海員養成学校として開校した粟島海員学校の旧校舎。",
+            map: "https://maps.app.goo.gl/VmUF5KRRe2LmmWCW8",
+            officialUrl: "https://www.mitoyo-kanko.com/facility/awashimamuseum/?utm_source=chatgpt.com"
         },
         c6: {
             group: "chushin",
-            name: "ルポール粟島",
-            icon: "🏡",
-            description: "島での滞在や休憩について確認したいスポット。"
+            name: "ル・ポール粟島",
+            description: "宿泊や食事を楽しめる、島の観光拠点。お土産選びや休憩にも利用できます！",
+            map: "https://maps.app.goo.gl/EEKRi7hvEk6VvviF9",
+            officialUrl: "https://www.honki-mode.co.jp/leport/"
         },
         c7: {
             group: "chushin",
             name: "大口しま子のレンタサイクル",
-            icon: "🚲",
-            description: "自転車で島をめぐりたいときにチェックしよう。"
+            description: "島でサイクリングを楽しもう！",
+            map: "https://maps.app.goo.gl/UmujRHSWvmZ6eTp1A"
         },
-        c8: {
-            group: "chushin",
-            name: "島コン武内商店",
-            icon: "🏠",
-            description: "島のお店や地域の魅力にふれてみよう。"
-        }
     };
     
     function showSpot(spot) {
@@ -269,8 +474,19 @@
             : "chushin-detail";
     
         document.getElementById(detailId).innerHTML = `
-            <h3>${selected.icon} ${selected.name}</h3>
+            <h3>${selected.name}</h3>
             <p>${selected.description}</p>
+
+            <a href="${selected.map}" target="_blank" rel="noopener noreferrer" class="map-link">
+                 📍 Googleマップで場所を見る
+            </a>
+
+            ${selected.officialUrl ? `
+              <a href="${selected.officialUrl}" target="_blank" rel="noopener noreferrer" class="official-link">
+                 🔗 公式サイトを見る
+              </a>
+    `         : ""}
+
             <button type="button" onclick="closeSpot('${selected.group}')">
                 閉じる
             </button>
@@ -289,54 +505,184 @@
         document.getElementById(detailId).innerHTML =
             `<p>${message}</p>`;
     }
+
+
+const kamishibaiPages = [
+    "kamishibai1.jpg",
+    "kamishibai2.jpg",
+    "kamishibai3.jpg",
+    "kamishibai4.jpg",
+    "kamishibai5.jpg"
+];
+
+let currentPage = 0;
+
+function showKamishibaiPage() {
+    const image = document.getElementById("kamishibai-image");
+
+    image.src = kamishibaiPages[currentPage];
+    image.alt = `粟島の紙芝居 ${currentPage + 1}ページ目`;
+
+    document.getElementById("kamishibai-number").textContent =
+        `${currentPage + 1} / ${kamishibaiPages.length}`;
+
+    document.getElementById("prev-button").disabled =
+        currentPage === 0;
+
+    document.getElementById("next-button").disabled =
+        currentPage === kamishibaiPages.length - 1;
+}
+
+function nextPage() {
+    if (currentPage < kamishibaiPages.length - 1) {
+        currentPage++;
+    }
+}
+
+function prevPage() {
+    if (currentPage > 0) {
+        currentPage--;
+        showKamishibaiPage();
+    }
+}
+
+
     </script>
     
 
-<section id="shindan">
+
+    <section id="shindan">
     <h2>おすすめコース診断</h2>
+    <p>フェリーや観光の好みを選んで、あなたにぴったりのコースを見つけよう！</p>
 
-            <label>行き</label>
-            <select id="go" onchange="updateBackOptions()">
-                <option value="">選択してください</option>
-                <option value="06:35">① 須田6:20発 → 粟島6:35着</option>
-                <option value="07:40">② 須田7:25発 → 粟島7:40着</option>
-                <option value="09:25">③ 須田9:10発 → 粟島9:25着</option>
-                <option value="11:05">④ 須田10:50発 → 粟島11:05着</option>
-                <option value="12:55">⑤ 須田12:40発 → 粟島12:55着</option>
-                <option value="15:25">⑥ 須田15:10発 → 粟島15:25着</option>
-                <option value="18:15">⑦ 須田18:00発 → 粟島18:15着</option>
-                <option value="19:20">⑧ 須田19:05発 → 粟島19:20着</option>
-            </select>
-        
-            <br><br>
-        
-            <label>帰り</label>
-            <select id="back">
-                <option value="">選択してください</option>
-                <option value="06:45">① 粟島6:45発 → 須田7:00着</option>
-                <option value="07:50">② 粟島7:50発 → 須田8:05着</option>
-                <option value="09:35">③ 粟島9:35発 → 須田9:50着</option>
-                <option value="11:15">④ 粟島11:15発 → 須田11:30着</option>
-                <option value="14:30">⑤ 粟島14:30発 → 須田14:45着</option>
-                <option value="17:15">⑥ 粟島17:15発 → 須田17:30着</option>
-                <option value="18:25">⑦ 粟島18:25発 → 須田18:40着</option>
-                <option value="19:30">⑧ 粟島19:30発 → 須田19:45着</option>
-            </select>
-        
-            <br><br>
-                    
-            <button onclick="calcTime()">滞在時間を計算</button>
-        
-            <h3 id="result"></h3>
+    <h3>① フェリーを選択</h3>
+
+    <label for="go">行きのフェリー</label>
+    <select id="go" onchange="updateBackOptions()">
+        <option value="">選択してください</option>
+        <option value="06:35">① 須田6:20発 → 粟島6:35着</option>
+        <option value="07:40">② 須田7:25発 → 粟島7:40着</option>
+        <option value="09:25">③ 須田9:10発 → 粟島9:25着</option>
+        <option value="11:05">④ 須田10:50発 → 粟島11:05着</option>
+        <option value="12:55">⑤ 須田12:40発 → 粟島12:55着</option>
+        <option value="15:25">⑥ 須田15:10発 → 粟島15:25着</option>
+        <option value="18:15">⑦ 須田18:00発 → 粟島18:15着</option>
+        <option value="19:20">⑧ 須田19:05発 → 粟島19:20着</option>
+    </select>
+
+    <br><br>
+
+    <label for="back">帰りのフェリー</label>
+    <select id="back">
+        <option value="">先に行きの便を選択してください</option>
+        <option value="06:45">① 粟島6:45発 → 須田7:00着</option>
+        <option value="07:50">② 粟島7:50発 → 須田8:05着</option>
+        <option value="09:35">③ 粟島9:35発 → 須田9:50着</option>
+        <option value="11:15">④ 粟島11:15発 → 須田11:30着</option>
+        <option value="14:30">⑤ 粟島14:30発 → 須田14:45着</option>
+        <option value="17:15">⑥ 粟島17:15発 → 須田17:30着</option>
+        <option value="18:25">⑦ 粟島18:25発 → 須田18:40着</option>
+        <option value="19:30">⑧ 粟島19:30発 → 須田19:45着</option>
+    </select>
+
+    <h3>② 季節を選択</h3>
+    <select id="season">
+        <option value="spring">🌸 春（3〜5月）</option>
+        <option value="summer">🌻 夏（6〜8月）</option>
+        <option value="autumn">🍁 秋（9〜11月）</option>
+        <option value="winter">❄️ 冬（12〜2月）</option>
+    </select>
+
+    <h3>③ 移動手段</h3>
+    <select id="transport">
+        <option value="cycle">🚲 サイクリング</option>
+        <option value="walk">🚶 徒歩</option>
+    </select>
+
+    <h3>④ 昼食</h3>
+    <label>
+        <input type="checkbox" id="wantLunch">
+        昼食を食べたい
+    </label>
+
+    <h3>⑤ 観光の好み</h3>
+    <label><input type="checkbox" id="wantHistory"> 神社で歴史を感じたい</label><br>
+    <label><input type="checkbox" id="wantNature"> たくさん歩いて自然を楽しみたい</label><br>
+    <label><input type="checkbox" id="wantPhoto"> 映え写真が撮りたい</label><br>
+    <label><input type="checkbox" id="wantSea"> 海を楽しみたい</label>
+
+    <h3>⑥ 行きたいスポット</h3>
+    <label>
+        <input type="checkbox" id="wantPost">
+        漂流郵便局に行きたい
+    </label>
+    <p>※開局日をご確認ください。</p>
+
+    <label>
+        <input type="checkbox" id="wantArtVillage">
+        芸術家村に行きたい
+    </label>
+    <p>※開いている日をご確認ください。</p>
+
+    <h3>⑦ 夕日</h3>
+    <label>
+        <input type="checkbox" id="wantSunset">
+        夕日を見たい
+    </label>
+
+    <br><br>
+
+    <button type="button" onclick="calcTime()">
+        おすすめコースを診断する！
+    </button>
+
+    <div id="result"></div>
 </section>
 
-<section id="kamisibai">
-    <h2>紙芝居</h2>
-    <p>紙芝居を閲覧できるコーナー</p>
-</section>
 
+<section id="kamishibai" class="kamishibai-section">
+    <h2>竜眼の木とお太子さん</h2>
+    <p>粟島のおばあちゃんから聞いた、梵音寺・タブの木にまつわる伝説を、こどもガイドの活動で、紙芝居にしました！</p>
+
+    <div class="kamishibai-viewer">
+        <img
+            id="kamishibai-image"
+            src="kamishibai1.jpg"
+            alt="粟島の紙芝居 1ページ目"
+        >
+
+        <p id="kamishibai-number">1 / 5</p>
+
+        <div class="kamishibai-buttons">
+            <button id="prev-button" onclick="prevPage()">← 前へ</button>
+            <button id="next-button" onclick="nextPage()">次へ →</button>
+        </div>
+    </div>
+</section>
+<script>
+    updateBackOptions();
+    showKamishibaiPage();
+</script>
+
+<section id="questionnaire">
+    <h2>ご意見・ご感想</h2>
+
+    <p>
+        粟島のWebサイトをご覧いただきありがとうございます！
+        より良いWebサイトづくりのため、
+        ぜひご意見・ご感想をお聞かせください。
+    </p>
+
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLScMDXtVsEONog19f2sOgPKK1CC1gZb2yohKdVlRsLk9mvToRw/viewform?usp=dialog"
+       target="_blank"
+       rel="noopener noreferrer"
+       class="questionnaire-link">
+        アンケートに回答する
+    </a>
+</section>
 
 </main>
 
 </body>
+
 </html>
