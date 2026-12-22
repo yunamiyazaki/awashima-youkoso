@@ -430,3 +430,143 @@ footer p {
         grid-template-columns: 1fr;
     }
 }
+
+
+/* =================================
+   スマホ表示専用デザイン
+================================= */
+
+@media screen and (max-width: 600px) {
+
+    /* サイト全体 */
+    * {
+        box-sizing: border-box;
+    }
+
+    html,
+    body {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        overflow-x: hidden;
+    }
+
+    body {
+        background-color: #b7dbff;
+    }
+
+    /* ヘッダー */
+    header {
+        width: 100%;
+        padding: 16px 12px;
+    }
+
+    header h1 {
+        font-size: 25px;
+        margin-bottom: 14px;
+        line-height: 1.5;
+    }
+
+    /* メニュー */
+    header nav ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 6px;
+        margin: 12px 0 0;
+        padding: 0;
+        text-align: center;
+    }
+
+    header nav ul li {
+        display: block;
+        margin: 0;
+        min-width: 0;
+    }
+
+    header nav ul li a {
+        display: block;
+        font-size: 13px;
+        line-height: 1.5;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    header nav ul li:last-child {
+        grid-column: 1 / -1;
+    }
+
+    /* メイン */
+    main {
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        padding: 12px;
+    }
+
+    /* 各セクション */
+    section {
+        width: 100%;
+        max-width: 100%;
+        padding: 16px;
+        margin-bottom: 24px;
+    }
+
+    section h2 {
+        font-size: 1.4em;
+    }
+
+    section p {
+        overflow-wrap: anywhere;
+    }
+
+    /* マップ画像 */
+    .island-map {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow: hidden;
+    }
+
+    .island-drawing {
+        display: block;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        margin: 0 auto;
+        object-fit: contain;
+    }
+
+    /* スポットボタン */
+    #midokoro .spot-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    #midokoro .spot-buttons button {
+        width: 100%;
+        min-width: 0;
+        padding: 9px;
+        font-size: 13px;
+    }
+
+    /* コース一覧 */
+    #shindan .course-list {
+        grid-template-columns: 1fr;
+    }
+
+    /* 紙芝居 */
+    .kamishibai-viewer {
+        width: 100%;
+        padding: 10px;
+    }
+
+    #kamishibai-image {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+    }
+
+    .kamishibai-buttons {
+        flex-wrap: wrap;
+    }
+}
